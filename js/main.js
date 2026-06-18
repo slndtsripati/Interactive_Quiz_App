@@ -4,20 +4,17 @@ import { renderQuestion } from "./render.js";
 
 const nextBtn = document.getElementById("next-btn");
 
-const questionScreen =
-  document.getElementById("question-screen");
+const questionScreen = document.getElementById("question-screen");
 
-const resultScreen =
-  document.getElementById("results-screen");
+const resultScreen = document.getElementById("results-screen");
 
-const resultScore =
-  document.getElementById("results-score");
+const resultScore = document.getElementById("results-score");
 
-const resultDetail =
-  document.getElementById("results-detail");
+const resultDetail = document.getElementById("results-detail");
 
-const restartBtn =
-  document.getElementById("restart-btn");
+const restartBtn = document.getElementById("restart-btn");
+
+const highScoreText = document.getElementById("high-score");
 
 function showResults(){
 
@@ -29,12 +26,21 @@ function showResults(){
     Math.round(
       (state.score / questions.length) * 100
     );
+  const savedHighScore = Number(localStorage.getItem("highScore")) || 0;
+  
+  if(percentage > savedHighScore){
+    localStorage.setItem(
+    "highScore",
+    percentage
+  );
+}
 
-  resultScore.textContent =
-    `${percentage}%`;
+  const highScore = Number(localStorage.getItem("highScore")) || 0;
+  highScoreText.textContent = `High Score: ${highScore}%`;
 
-  resultDetail.textContent =
-    `You scored ${state.score} out of ${questions.length}`;
+  resultScore.textContent = `${percentage}%`;
+
+  resultDetail.textContent = `You scored ${state.score} out of ${questions.length}`;
 }
 
 nextBtn.addEventListener("click", () => {

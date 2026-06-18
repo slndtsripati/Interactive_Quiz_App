@@ -6,6 +6,7 @@ const questionMeta = document.getElementById("question-meta");
 const optionsList = document.getElementById("options-list");
 const feedbackText = document.getElementById("feedback-text");
 const nextBtn = document.getElementById("next-btn");
+const progressTrack = document.getElementById("progress-track");
 
 export function renderQuestion() {
 
@@ -74,4 +75,28 @@ export function renderQuestion() {
     optionsList.appendChild(li);
 
   });
+
+  renderProgress();
+
+function renderProgress(){
+
+  progressTrack.innerHTML = "";
+
+  questions.forEach((_, index) => {
+
+      const dot =
+      document.createElement("div");
+
+      dot.classList.add("progress-dot");
+
+      if(index < state.currentQuestion){
+        dot.classList.add("filled");
+      }
+      else if(index === state.currentQuestion){
+          dot.classList.add("active");
+      }
+
+      progressTrack.appendChild(dot);
+  });
+}
 }

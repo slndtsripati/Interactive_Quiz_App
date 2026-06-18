@@ -1,0 +1,67 @@
+import { questions } from "./data.js";
+import { state } from "./state.js";
+import { renderQuestion } from "./render.js";
+
+const nextBtn = document.getElementById("next-btn");
+
+const questionScreen =
+  document.getElementById("question-screen");
+
+const resultScreen =
+  document.getElementById("results-screen");
+
+const resultScore =
+  document.getElementById("results-score");
+
+const resultDetail =
+  document.getElementById("results-detail");
+
+const restartBtn =
+  document.getElementById("restart-btn");
+
+function showResults(){
+
+  questionScreen.classList.add("hidden");
+
+  resultScreen.classList.remove("hidden");
+
+  const percentage =
+    Math.round(
+      (state.score / questions.length) * 100
+    );
+
+  resultScore.textContent =
+    `${percentage}%`;
+
+  resultDetail.textContent =
+    `You scored ${state.score} out of ${questions.length}`;
+}
+
+nextBtn.addEventListener("click", () => {
+
+  state.currentQuestion++;
+
+  if(state.currentQuestion < questions.length){
+
+    renderQuestion();
+
+  }else{
+
+    showResults();
+
+  }
+});
+
+restartBtn.addEventListener("click", () => {
+
+  state.currentQuestion = 0;
+  state.score = 0;
+
+  resultScreen.classList.add("hidden");
+
+  questionScreen.classList.remove("hidden");
+
+  renderQuestion();
+});
+
+renderQuestion();

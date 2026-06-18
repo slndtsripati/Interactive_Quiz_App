@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Master</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+  <main class="quiz-wrapper">
+    <header class="quiz-header">
+      <span class="quiz-eyebrow">Quiz Master</span>
+      <div class="progress-track" id="progress-track" aria-hidden="true"></div>
+    </header>
+
+    <!-- This card holds whatever screen is currently active: a question, or the final score -->
+    <section class="quiz-card" id="quiz-card">
+
+      <!-- QUESTION SCREEN -->
+      <div id="question-screen">
+        <p class="question-meta" id="question-meta">Question 1 of 10</p>
+        <h1 class="question-text" id="question-text">Loading question...</h1>
+
+        <ul class="options-list" id="options-list">
+          <!-- option <li><button> elements get inserted here by render.js -->
+        </ul>
+
+        <p class="feedback-text" id="feedback-text" aria-live="polite"></p>
+
+        <button class="btn-primary" id="next-btn" disabled>Next question</button>
+      </div>
+
+      <!-- RESULTS SCREEN (hidden until the quiz ends) -->
+      <div id="results-screen" class="hidden">
+        <p class="question-meta">Quiz complete</p>
+        <h1 class="results-score" id="results-score">0%</h1>
+        <p class="results-detail" id="results-detail"></p>
+        <button class="btn-primary" id="restart-btn">Play again</button>
+      </div>
+
+    </section>
+  </main>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

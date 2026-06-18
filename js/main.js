@@ -2,6 +2,10 @@ import { questions } from "./data.js";
 import { state } from "./state.js";
 import { renderQuestion } from "./render.js";
 
+function shuffleQuestions() {
+  questions.sort(() => Math.random() - 0.5);
+}
+
 const nextBtn = document.getElementById("next-btn");
 
 const questionScreen = document.getElementById("question-screen");
@@ -63,6 +67,8 @@ restartBtn.addEventListener("click", () => {
   state.currentQuestion = 0;
   state.score = 0;
 
+  shuffleQuestions();
+
   resultScreen.classList.add("hidden");
 
   questionScreen.classList.remove("hidden");
@@ -70,4 +76,5 @@ restartBtn.addEventListener("click", () => {
   renderQuestion();
 });
 
+shuffleQuestions();
 renderQuestion();

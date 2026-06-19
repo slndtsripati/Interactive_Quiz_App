@@ -17,16 +17,17 @@
     <!-- This card holds whatever screen is currently active: a question, or the final score -->
     <section class="quiz-card" id="quiz-card">
 
+        <p class="feedback-text" id="feedback-text" aria-live="polite"></p>
+
       <!-- QUESTION SCREEN -->
       <div id="question-screen">
         <p class="question-meta" id="question-meta">Question 1 of 10</p>
+        <p id="timer">Time Left: 15</p>
         <h1 class="question-text" id="question-text">Loading question...</h1>
 
         <ul class="options-list" id="options-list">
           <!-- option <li><button> elements get inserted here by render.js -->
-        </ul>
-
-        <p class="feedback-text" id="feedback-text" aria-live="polite"></p>
+        </ul>  
 
         <button class="btn-primary" id="next-btn" disabled>Next question</button>
       </div>

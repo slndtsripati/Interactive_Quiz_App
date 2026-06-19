@@ -1,26 +1,67 @@
 import { questions } from "./data.js";
 import { state } from "./state.js";
-import { renderQuestion } from "./render.js";
+import { renderQuestion, showTimeUp } from "./render.js";
+
+// DOM Elements
+const nextBtn = document.getElementById("next-btn");
+const questionScreen = document.getElementById("question-screen");
+const resultScreen = document.getElementById("results-screen");
+const resultScore = document.getElementById("results-score");
+const resultDetail = document.getElementById("results-detail");
+const restartBtn = document.getElementById("restart-btn");
+const highScoreText = document.getElementById("high-score");
+const timerText = document.getElementById("timer");
+
+// Timer State
+let timer;
+let timeLeft = 15;
 
 function shuffleQuestions() {
   questions.sort(() => Math.random() - 0.5);
 }
 
-const nextBtn = document.getElementById("next-btn");
+function goToNextQuestion() {
 
-const questionScreen = document.getElementById("question-screen");
+  state.currentQuestion++;
 
-const resultScreen = document.getElementById("results-screen");
+  if(state.currentQuestion < questions.length){
 
-const resultScore = document.getElementById("results-score");
+    renderQuestion();
+    startTimer();
 
-const resultDetail = document.getElementById("results-detail");
+  }else{
 
-const restartBtn = document.getElementById("restart-btn");
+    showResults();
+  }
+}
 
-const highScoreText = document.getElementById("high-score");
+function startTimer() {
+
+  clearInterval(timer);
+
+  timeLeft = 15;
+
+  timerText.textContent = `Time Left: ${timeLeft}`;
+
+  timer = setInterval(() => {
+
+    timeLeft--;
+
+    timerText.textContent = `Time Left: ${timeLeft}`;
+
+    if(timeLeft <= 0){
+
+      clearInterval(timer);
+
+      showTimeUp();
+    }
+
+  }, 1000);
+}
 
 function showResults(){
+
+  clearInterval(timer);
 
   questionScreen.classList.add("hidden");
 
@@ -47,20 +88,7 @@ function showResults(){
   resultDetail.textContent = `You scored ${state.score} out of ${questions.length}`;
 }
 
-nextBtn.addEventListener("click", () => {
-
-  state.currentQuestion++;
-
-  if(state.currentQuestion < questions.length){
-
-    renderQuestion();
-
-  }else{
-
-    showResults();
-
-  }
-});
+nextBtn.addEventListener("click", goToNextQuestion);
 
 restartBtn.addEventListener("click", () => {
 
@@ -74,7 +102,14 @@ restartBtn.addEventListener("click", () => {
   questionScreen.classList.remove("hidden");
 
   renderQuestion();
+
+  startTimer();
 });
 
 shuffleQuestions();
 renderQuestion();
+startTimer();
+
+export function stopTimer() {
+  clearInterval(timer);
+}

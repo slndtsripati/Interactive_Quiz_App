@@ -1,5 +1,6 @@
 import { questions } from "./data.js";
 import { state } from "./state.js";
+import { stopTimer } from "./main.js";
 
 const questionText = document.getElementById("question-text");
 const questionMeta = document.getElementById("question-meta");
@@ -12,8 +13,7 @@ export function renderQuestion() {
 
   const currentQ = questions[state.currentQuestion];
 
-  questionMeta.textContent =
-    `Question ${state.currentQuestion + 1} of ${questions.length}`;
+  questionMeta.textContent = `Question ${state.currentQuestion + 1} of ${questions.length}`;
 
   questionText.textContent = currentQ.question;
 
@@ -35,8 +35,9 @@ export function renderQuestion() {
 
     button.addEventListener("click", () => {
 
-      const allButtons =
-        document.querySelectorAll(".option-btn");
+      stopTimer();
+
+      const allButtons = document.querySelectorAll(".option-btn");
 
       allButtons.forEach(btn => {
         btn.disabled = true;
@@ -99,4 +100,28 @@ function renderProgress(){
       progressTrack.appendChild(dot);
   });
 }
+}
+
+export function showTimeUp() {
+
+  const allButtons =
+    document.querySelectorAll(".option-btn");
+
+  const currentQ =
+    questions[state.currentQuestion];
+
+  allButtons.forEach(btn => {
+    btn.disabled = true;
+  });
+
+  allButtons[currentQ.answer]
+    .classList.add("correct");
+
+  feedbackText.textContent =
+    "Time's Up!";
+
+  feedbackText.className =
+    "feedback-text incorrect";
+
+  nextBtn.disabled = false;
 }

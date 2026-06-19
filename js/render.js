@@ -2,6 +2,9 @@ import { questions } from "./data.js";
 import { state } from "./state.js";
 import { stopTimer } from "./main.js";
 
+const correctSound = new Audio("../audio/correct.mp3");
+const wrongSound = new Audio("../audio/wrong.mp3");
+
 const questionText = document.getElementById("question-text");
 const questionMeta = document.getElementById("question-meta");
 const optionsList = document.getElementById("options-list");
@@ -22,6 +25,12 @@ export function renderQuestion() {
   feedbackText.textContent = "";
 
   nextBtn.disabled = true;
+  
+  if(state.currentQuestion === questions.length - 1){
+    nextBtn.textContent = "Finish Quiz";
+  }else{
+    nextBtn.textContent = "Next Question";
+  }
 
   currentQ.options.forEach((option, index) => {
 
@@ -44,17 +53,22 @@ export function renderQuestion() {
       });
 
       if(index === currentQ.answer){
+        
+        correctSound.currentTime = 0;
+        correctSound.play();
 
         button.classList.add("correct");
 
         feedbackText.textContent = "Correct Answer";
 
-        feedbackText.className =
-          "feedback-text correct";
+        feedbackText.className = "feedback-text correct";
 
         state.score++;
 
       }else{
+
+        wrongSound.currentTime = 0;
+        wrongSound.play();
 
         button.classList.add("incorrect");
 

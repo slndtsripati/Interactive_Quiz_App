@@ -2,7 +2,14 @@ import { questions } from "./data.js";
 import { state } from "./state.js";
 import { renderQuestion, showTimeUp } from "./render.js";
 
+const tickingSound = new Audio("../audio/ticking.mp3");
+
+const startHighScore = document.getElementById("start-high-score");
+const highScoreDate = document.getElementById("high-score-date");
+
 // DOM Elements
+const startScreen = document.getElementById("start-screen");
+const startBtn = document.getElementById("start-btn");
 const nextBtn = document.getElementById("next-btn");
 const questionScreen = document.getElementById("question-screen");
 const resultScreen = document.getElementById("results-screen");
@@ -11,6 +18,15 @@ const resultDetail = document.getElementById("results-detail");
 const restartBtn = document.getElementById("restart-btn");
 const highScoreText = document.getElementById("high-score");
 const timerText = document.getElementById("timer");
+
+const highScore = Number(localStorage.getItem("highScore")) || 0;
+const savedDate = localStorage.getItem("highScoreDate") || "-";
+const attemptHistory = document.getElementById("attempt-history");
+
+startHighScore.textContent = `🏆 High Score: ${highScore}%`;
+highScoreDate.textContent = `📅 Achieved: ${savedDate}`;
+
+renderAttemptHistory();
 
 // Timer State
 let timer;
@@ -49,6 +65,12 @@ function startTimer() {
 
     timerText.textContent = `Time Left: ${timeLeft}`;
 
+    if(timeLeft === 5){
+
+      tickingSound.currentTime = 0;
+      tickingSound.play();
+    }
+
     if(timeLeft <= 0){
 
       clearInterval(timer);
@@ -57,6 +79,36 @@ function startTimer() {
     }
 
   }, 1000);
+}
+
+export function stopTimer() {
+
+  clearInterval(timer);
+
+  tickingSound.pause();
+
+  tickingSound.currentTime = 0;
+}
+
+function renderAttemptHistory() {
+
+  const attempts =
+    JSON.parse(
+      localStorage.getItem("attempts")
+    ) || [];
+
+  attemptHistory.innerHTML = "";
+
+  attempts.forEach(score => {
+
+    const li =
+      document.createElement("li");
+
+    li.textContent = `${score}%`;
+
+    attemptHistory.appendChild(li);
+
+  });
 }
 
 function showResults(){
@@ -71,21 +123,47 @@ function showResults(){
     Math.round(
       (state.score / questions.length) * 100
     );
+  
+  let attempts =
+  JSON.parse(
+    localStorage.getItem("attempts")
+  ) || [];
+
+attempts.unshift(percentage);
+
+attempts = attempts.slice(0, 5);
+
+localStorage.setItem(
+  "attempts",
+  JSON.stringify(attempts)
+);
   const savedHighScore = Number(localStorage.getItem("highScore")) || 0;
   
   if(percentage > savedHighScore){
+
     localStorage.setItem(
-    "highScore",
-    percentage
-  );
-}
+      "highScore",
+      percentage
+    );
+
+    const now = new Date().toLocaleString();
+
+    localStorage.setItem("highScoreDate", now);
+  }
 
   const highScore = Number(localStorage.getItem("highScore")) || 0;
+  const savedDate = localStorage.getItem("highScoreDate") || "-";
+
   highScoreText.textContent = `High Score: ${highScore}%`;
 
   resultScore.textContent = `${percentage}%`;
 
   resultDetail.textContent = `You scored ${state.score} out of ${questions.length}`;
+
+  startHighScore.textContent = `🏆 High Score: ${highScore}%`;
+
+  highScoreDate.textContent = `📅 Achieved: ${savedDate}`;
+
 }
 
 nextBtn.addEventListener("click", goToNextQuestion);
@@ -103,13 +181,23 @@ restartBtn.addEventListener("click", () => {
 
   renderQuestion();
 
+  if (timer) clearInterval(timer);
+
   startTimer();
 });
 
-shuffleQuestions();
-renderQuestion();
-startTimer();
+startBtn.addEventListener("click", () => {
 
-export function stopTimer() {
-  clearInterval(timer);
-}
+  startScreen.classList.add("hidden");
+
+  questionScreen.classList.remove("hidden");
+
+  shuffleQuestions();
+
+  renderQuestion();
+
+  if (timer) clearInterval(timer);
+
+  startTimer();
+});
+

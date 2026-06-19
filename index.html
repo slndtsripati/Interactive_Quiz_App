@@ -17,10 +17,33 @@
     <!-- This card holds whatever screen is currently active: a question, or the final score -->
     <section class="quiz-card" id="quiz-card">
 
-        <p class="feedback-text" id="feedback-text" aria-live="polite"></p>
+      <div id="start-screen">
+
+        <h1>Quiz Master</h1>
+
+        <button id="start-btn" class="btn-primary">
+            Start Quiz
+        </button>
+
+        <p id="start-high-score">
+            High Score: 0%
+        </p>
+
+        <p id="high-score-date">
+            Achieved: -
+        </p>
+
+        <h3>Recent Attempts</h3>
+
+        <ul id="attempt-history"></ul>
+
+      </div>  
 
       <!-- QUESTION SCREEN -->
-      <div id="question-screen">
+
+      <p class="feedback-text" id="feedback-text" aria-live="polite"></p>
+
+      <div id="question-screen" class="hidden">
         <p class="question-meta" id="question-meta">Question 1 of 10</p>
         <p id="timer">Time Left: 15</p>
         <h1 class="question-text" id="question-text">Loading question...</h1>

@@ -3,71 +3,321 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiz Master</title>
-  <link rel="stylesheet" href="/style.css" />
+  <title>QuizArena</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-  <main class="quiz-wrapper">
-    <header class="quiz-header">
-      <span class="quiz-eyebrow">Quiz Master</span>
-      <div class="progress-track" id="progress-track" aria-hidden="true"></div>
-    </header>
+  <div class="app-container">
 
-    <!-- This card holds whatever screen is currently active: a question, or the final score -->
-    <section class="quiz-card" id="quiz-card">
-
-      <div id="start-screen">
-
-        <h1>Quiz Master</h1>
-
-        <button id="start-btn" class="btn-primary">
-            Start Quiz
-        </button>
-
-        <p id="start-high-score">
-            High Score: 0%
-        </p>
-
-        <p id="high-score-date">
-            Achieved: -
-        </p>
-
-        <h3>Recent Attempts</h3>
-
-        <ul id="attempt-history"></ul>
-
-      </div>  
-
-      <!-- QUESTION SCREEN -->
-
-      <p class="feedback-text" id="feedback-text" aria-live="polite"></p>
-
-      <div id="question-screen" class="hidden">
-        <p class="question-meta" id="question-meta">Question 1 of 10</p>
-        <p id="timer">Time Left: 15</p>
-        <h1 class="question-text" id="question-text">Loading question...</h1>
-
-        <ul class="options-list" id="options-list">
-          <!-- option <li><button> elements get inserted here by render.js -->
-        </ul>  
-
-        <button class="btn-primary" id="next-btn" disabled>Next question</button>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <span class="logo-icon">Q</span>
+          <span class="logo-text">QuizArena</span>
+        </div>
       </div>
 
-      <!-- RESULTS SCREEN (hidden until the quiz ends) -->
-      <div id="results-screen" class="hidden">
-        <p class="question-meta">Quiz complete</p>
-        <h1 class="results-score" id="results-score">0%</h1>
-        <p class="results-detail" id="results-detail"></p>
-        <p id="high-score"></p>
-        <p class="results-detail" id="results-detail"></p>
-        <p class="results-detail" id="high-score"></p>
-        <button class="btn-primary" id="restart-btn">Play again</button>
-      </div>
+      <nav class="sidebar-nav">
+        <a class="nav-item active" data-screen="dashboard">
+          <span class="nav-icon">H</span>
+          <span class="nav-label">Dashboard</span>
+        </a>
+        <a class="nav-item" data-screen="arena">
+          <span class="nav-icon">A</span>
+          <span class="nav-label">Arena</span>
+        </a>
+        <a class="nav-item" data-screen="leaderboard">
+          <span class="nav-icon">L</span>
+          <span class="nav-label">Leaderboard</span>
+        </a>
+        <a class="nav-item" data-screen="studio">
+          <span class="nav-icon">C</span>
+          <span class="nav-label">Creator Studio</span>
+        </a>
+      </nav>
 
-    </section>
-  </main>
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="user-avatar">A</div>
+          <div class="user-info">
+            <span class="user-name">Arena Pro</span>
+            <span class="user-level" id="sidebar-level">Level 1</span>
+          </div>
+        </div>
+        <div class="sidebar-xp">
+          <div class="xp-bar-track">
+            <div class="xp-bar-fill" id="sidebar-xp-fill" style="width: 0%"></div>
+          </div>
+          <span class="xp-text" id="sidebar-xp-text">0 / 100 XP</span>
+        </div>
+        <div class="sidebar-coins">
+          <span class="coin-icon">C</span>
+          <span id="sidebar-coins">0</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+      <!-- ===== DASHBOARD ===== -->
+      <section id="screen-dashboard" class="screen">
+        <div class="welcome-header">
+          <div>
+            <h1 class="welcome-greeting">Welcome back, Pro</h1>
+            <p class="welcome-sub">Ready to test your skills?</p>
+          </div>
+          <button class="btn btn-primary" id="dash-start-btn">Quick Play</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #7c3aed20; color: #7c3aed;">Q</div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-quizzes">0</span>
+              <span class="stat-label">Quizzes Taken</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #06b6d420; color: #06b6d4;">S</div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-streak">0</span>
+              <span class="stat-label">Day Streak</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #22c55e20; color: #22c55e;">%</div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-avg">0%</span>
+              <span class="stat-label">Avg Score</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #f59e0b20; color: #f59e0b;">B</div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-best">0%</span>
+              <span class="stat-label">Best Score</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="dash-section">
+            <h2 class="section-title">Weekly Activity</h2>
+            <div class="activity-chart" id="activity-chart">
+              <div class="chart-bar" style="height: 40%"><span>Mon</span></div>
+              <div class="chart-bar" style="height: 65%"><span>Tue</span></div>
+              <div class="chart-bar" style="height: 30%"><span>Wed</span></div>
+              <div class="chart-bar" style="height: 80%"><span>Thu</span></div>
+              <div class="chart-bar" style="height: 55%"><span>Fri</span></div>
+              <div class="chart-bar" style="height: 90%"><span>Sat</span></div>
+              <div class="chart-bar" style="height: 0%"><span>Sun</span></div>
+            </div>
+          </div>
+
+          <div class="dash-section">
+            <h2 class="section-title">Recent Achievements</h2>
+            <div class="achievements-list" id="achievements-list">
+              <div class="achievement">
+                <span class="ach-icon">F</span>
+                <div>
+                  <span class="ach-name">First Victory</span>
+                  <span class="ach-desc">Complete your first quiz</span>
+                </div>
+              </div>
+              <div class="achievement locked">
+                <span class="ach-icon">S</span>
+                <div>
+                  <span class="ach-name">Speed Demon</span>
+                  <span class="ach-desc">Answer all questions in under 10s</span>
+                </div>
+              </div>
+              <div class="achievement locked">
+                <span class="ach-icon">P</span>
+                <div>
+                  <span class="ach-name">Perfect Score</span>
+                  <span class="ach-desc">Get 100% on any quiz</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-section">
+          <h2 class="section-title">Recommended Quizzes</h2>
+          <div class="quiz-carousel" id="quiz-carousel"></div>
+        </div>
+      </section>
+
+      <!-- ===== ARENA ===== -->
+      <section id="screen-arena" class="screen hidden">
+        <div class="arena-header">
+          <div class="arena-meta">
+            <span class="arena-category" id="arena-category">JavaScript</span>
+            <span class="arena-question-num" id="arena-question-num">Question 1 of 15</span>
+          </div>
+          <div class="arena-score-display">
+            <span class="arena-score-label">Score</span>
+            <span class="arena-score-value" id="arena-score-value">0</span>
+          </div>
+        </div>
+
+        <div class="arena-timer-container">
+          <div class="arena-timer-bar">
+            <div class="arena-timer-fill" id="arena-timer-fill"></div>
+          </div>
+          <span class="arena-timer-text" id="arena-timer-text">15s</span>
+        </div>
+
+        <div class="arena-question-card">
+          <h2 class="arena-question-text" id="arena-question-text">Loading question...</h2>
+
+          <div class="arena-options" id="arena-options"></div>
+
+          <div class="arena-feedback" id="arena-feedback"></div>
+        </div>
+
+        <div class="arena-footer">
+          <div class="arena-lifelines">
+            <button class="lifeline-btn" id="lifeline-fifty" title="50:50">
+              <span class="ll-icon">50</span>
+              <span class="ll-label">50:50</span>
+            </button>
+            <button class="lifeline-btn" id="lifeline-skip" title="Skip">
+              <span class="ll-icon">S</span>
+              <span class="ll-label">Skip</span>
+            </button>
+            <button class="lifeline-btn" id="lifeline-double" title="Double Down">
+              <span class="ll-icon">x2</span>
+              <span class="ll-label">Double</span>
+            </button>
+          </div>
+
+          <div class="arena-progress" id="arena-progress"></div>
+
+          <button class="btn btn-primary" id="arena-next-btn">Next</button>
+        </div>
+      </section>
+
+      <!-- ===== LEADERBOARD ===== -->
+      <section id="screen-leaderboard" class="screen hidden">
+        <div class="lb-header">
+          <div>
+            <h1 class="lb-title">Leaderboard</h1>
+            <p class="lb-sub">Top challengers this season</p>
+          </div>
+          <div class="lb-toggles">
+            <button class="lb-toggle active" id="lb-global">Global</button>
+            <button class="lb-toggle" id="lb-friends">Friends</button>
+          </div>
+        </div>
+
+        <div class="lb-tier-cards">
+          <div class="tier-card mythic">
+            <span class="tier-name">Mythic</span>
+            <span class="tier-range">2000+ XP</span>
+          </div>
+          <div class="tier-card grandmaster">
+            <span class="tier-name">Grandmaster</span>
+            <span class="tier-range">1500-1999 XP</span>
+          </div>
+          <div class="tier-card diamond">
+            <span class="tier-name">Diamond</span>
+            <span class="tier-range">1000-1499 XP</span>
+          </div>
+          <div class="tier-card platinum">
+            <span class="tier-name">Platinum</span>
+            <span class="tier-range">500-999 XP</span>
+          </div>
+        </div>
+
+        <div class="lb-podium">
+          <div class="podium-item second">
+            <span class="podium-rank">2</span>
+            <div class="podium-avatar">B</div>
+            <span class="podium-name">QuizMaster</span>
+            <span class="podium-score">1,850 XP</span>
+          </div>
+          <div class="podium-item first">
+            <span class="podium-rank">1</span>
+            <div class="podium-avatar">K</div>
+            <span class="podium-name">KingQuiz</span>
+            <span class="podium-score">2,340 XP</span>
+          </div>
+          <div class="podium-item third">
+            <span class="podium-rank">3</span>
+            <div class="podium-avatar">L</div>
+            <span class="podium-name">LearnFast</span>
+            <span class="podium-score">1,720 XP</span>
+          </div>
+        </div>
+
+        <div class="lb-rankings" id="lb-rankings"></div>
+      </section>
+
+      <!-- ===== CREATOR STUDIO ===== -->
+      <section id="screen-studio" class="screen hidden">
+        <div class="studio-layout">
+          <div class="studio-sidebar">
+            <h2 class="studio-sidebar-title">My Quizzes</h2>
+            <button class="btn btn-primary btn-sm" id="studio-new-btn">+ New Quiz</button>
+            <div class="studio-quiz-list" id="studio-quiz-list">
+              <div class="studio-quiz-item active">Sample Quiz</div>
+            </div>
+          </div>
+
+          <div class="studio-main">
+            <div class="studio-form">
+              <div class="form-group">
+                <label class="form-label">Quiz Title</label>
+                <input class="form-input" id="studio-title" value="Sample Quiz" placeholder="Enter quiz title" />
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Category</label>
+                  <select class="form-select" id="studio-category">
+                    <option>JavaScript</option>
+                    <option>HTML</option>
+                    <option>CSS</option>
+                    <option>Python</option>
+                    <option>General</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Difficulty</label>
+                  <select class="form-select" id="studio-difficulty">
+                    <option>Easy</option>
+                    <option selected>Medium</option>
+                    <option>Hard</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <div class="studio-questions-header">
+                  <label class="form-label">Questions</label>
+                  <button class="btn btn-ghost btn-sm" id="studio-add-q">+ Add Question</button>
+                </div>
+                <div id="studio-questions"></div>
+              </div>
+
+              <div class="studio-actions">
+                <button class="btn btn-primary" id="studio-save-btn">Save Quiz</button>
+                <button class="btn btn-ghost" id="studio-preview-btn">Preview</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
 
   <script type="module" src="js/main.js"></script>
 </body>

@@ -1,203 +1,528 @@
-import { questions } from "./data.js";
-import { state } from "./state.js";
-import { renderQuestion, showTimeUp } from "./render.js";
+import { questions, quizTemplates } from "./data.js";
+import { state, getUserData, saveUserData, getLevel, getXpInLevel } from "./state.js";
+import { renderQuestion, showTimeUp, resetQuiz, useFiftyFifty } from "./render.js";
+import { startTimer, stopTimer, setOnTimeUp } from "./timer.js";
 
-const tickingSound = new Audio("../audio/ticking.mp3");
+setOnTimeUp(showTimeUp);
 
-const startHighScore = document.getElementById("start-high-score");
-const highScoreDate = document.getElementById("high-score-date");
+/* ---------- DOM REFS ---------- */
 
-// DOM Elements
-const startScreen = document.getElementById("start-screen");
-const startBtn = document.getElementById("start-btn");
-const nextBtn = document.getElementById("next-btn");
-const questionScreen = document.getElementById("question-screen");
-const resultScreen = document.getElementById("results-screen");
-const resultScore = document.getElementById("results-score");
-const resultDetail = document.getElementById("results-detail");
-const restartBtn = document.getElementById("restart-btn");
-const highScoreText = document.getElementById("high-score");
-const timerText = document.getElementById("timer");
+const screens = document.querySelectorAll(".screen");
+const navItems = document.querySelectorAll(".nav-item");
+const sidebarXpFill = document.getElementById("sidebar-xp-fill");
+const sidebarXpText = document.getElementById("sidebar-xp-text");
+const sidebarLevel = document.getElementById("sidebar-level");
+const sidebarCoins = document.getElementById("sidebar-coins");
 
-const highScore = Number(localStorage.getItem("highScore")) || 0;
-const savedDate = localStorage.getItem("highScoreDate") || "-";
-const attemptHistory = document.getElementById("attempt-history");
+const dashStartBtn = document.getElementById("dash-start-btn");
+const statQuizzes = document.getElementById("stat-quizzes");
+const statStreak = document.getElementById("stat-streak");
+const statAvg = document.getElementById("stat-avg");
+const statBest = document.getElementById("stat-best");
+const quizCarousel = document.getElementById("quiz-carousel");
+const achievementsList = document.getElementById("achievements-list");
+const activityChart = document.getElementById("activity-chart");
 
-startHighScore.textContent = `🏆 High Score: ${highScore}%`;
-highScoreDate.textContent = `📅 Achieved: ${savedDate}`;
+const arenaNextBtn = document.getElementById("arena-next-btn");
+const lifelineFifty = document.getElementById("lifeline-fifty");
+const lifelineSkip = document.getElementById("lifeline-skip");
+const lifelineDouble = document.getElementById("lifeline-double");
 
-renderAttemptHistory();
+const lbRankings = document.getElementById("lb-rankings");
+const lbGlobal = document.getElementById("lb-global");
+const lbFriends = document.getElementById("lb-friends");
 
-// Timer State
-let timer;
-let timeLeft = 15;
+const studioTitle = document.getElementById("studio-title");
+const studioCategory = document.getElementById("studio-category");
+const studioDifficulty = document.getElementById("studio-difficulty");
+const studioQuestions = document.getElementById("studio-questions");
+const studioAddQ = document.getElementById("studio-add-q");
+const studioSaveBtn = document.getElementById("studio-save-btn");
+const studioNewBtn = document.getElementById("studio-new-btn");
+const studioQuizList = document.getElementById("studio-quiz-list");
+const studioPreviewBtn = document.getElementById("studio-preview-btn");
 
-function shuffleQuestions() {
-  questions.sort(() => Math.random() - 0.5);
+let inResults = false;
+
+/* ---------- NAVIGATION ---------- */
+
+navItems.forEach(item => {
+  item.addEventListener("click", () => {
+    const target = item.dataset.screen;
+    navItems.forEach(n => n.classList.remove("active"));
+    item.classList.add("active");
+    screens.forEach(s => s.classList.add("hidden"));
+    document.getElementById(`screen-${target}`).classList.remove("hidden");
+    if (target === "dashboard") refreshDashboard();
+    if (target === "leaderboard") renderLeaderboard();
+  });
+});
+
+document.getElementById("dash-start-btn").addEventListener("click", startArena);
+
+/* ---------- SIDEBAR UPDATE ---------- */
+
+function updateSidebar() {
+  const data = getUserData();
+  const level = getLevel(data.xp);
+  const inLevel = getXpInLevel(data.xp);
+  const totalForLevel = 500;
+
+  sidebarLevel.textContent = `Level ${level}`;
+  sidebarXpFill.style.width = `${(inLevel / totalForLevel) * 100}%`;
+  sidebarXpText.textContent = `${inLevel} / ${totalForLevel} XP`;
+  sidebarCoins.textContent = data.coins;
 }
 
-function goToNextQuestion() {
+updateSidebar();
 
-  state.currentQuestion++;
+/* ---------- DASHBOARD ---------- */
 
-  if(state.currentQuestion < questions.length){
+function refreshDashboard() {
+  const data = getUserData();
+  const attempts = JSON.parse(localStorage.getItem("attempts")) || [];
+  const highScore = Number(localStorage.getItem("highScore")) || 0;
 
-    renderQuestion();
-    startTimer();
+  statQuizzes.textContent = attempts.length;
+  statStreak.textContent = data.streak;
 
-  }else{
+  const avg = attempts.length
+    ? Math.round(attempts.reduce((a, b) => a + b, 0) / attempts.length)
+    : 0;
+  statAvg.textContent = `${avg}%`;
+  statBest.textContent = `${highScore}%`;
 
-    showResults();
-  }
+  renderQuizCarousel();
+  renderAchievements(data);
+  renderActivityChart();
 }
 
-function startTimer() {
-
-  clearInterval(timer);
-
-  timeLeft = 15;
-
-  timerText.textContent = `Time Left: ${timeLeft}`;
-
-  timer = setInterval(() => {
-
-    timeLeft--;
-
-    timerText.textContent = `Time Left: ${timeLeft}`;
-
-    if(timeLeft === 5){
-
-      tickingSound.currentTime = 0;
-      tickingSound.play();
-    }
-
-    if(timeLeft <= 0){
-
-      clearInterval(timer);
-
-      showTimeUp();
-    }
-
-  }, 1000);
-}
-
-export function stopTimer() {
-
-  clearInterval(timer);
-
-  tickingSound.pause();
-
-  tickingSound.currentTime = 0;
-}
-
-function renderAttemptHistory() {
-
-  const attempts =
-    JSON.parse(
-      localStorage.getItem("attempts")
-    ) || [];
-
-  attemptHistory.innerHTML = "";
-
-  attempts.forEach(score => {
-
-    const li =
-      document.createElement("li");
-
-    li.textContent = `${score}%`;
-
-    attemptHistory.appendChild(li);
-
+function renderQuizCarousel() {
+  quizCarousel.innerHTML = "";
+  quizTemplates.forEach(q => {
+    const stars = "★".repeat(Math.floor(q.rating)) + "☆".repeat(5 - Math.floor(q.rating));
+    const card = document.createElement("div");
+    card.className = "quiz-card-mini";
+    card.innerHTML = `
+      <div class="qc-category">${q.category}</div>
+      <div class="qc-title">${q.title}</div>
+      <div class="qc-meta">
+        <span>${q.questions} questions</span>
+        <span>${q.difficulty}</span>
+        <span>${stars} ${q.rating}</span>
+      </div>
+    `;
+    card.addEventListener("click", () => startArena());
+    quizCarousel.appendChild(card);
   });
 }
 
-function showResults(){
+function renderAchievements(data) {
+  const attempts = JSON.parse(localStorage.getItem("attempts")) || [];
+  const hasPlayed = attempts.length > 0;
+  const perfect = attempts.some(s => s === 100);
+  const allAchievements = [
+    {
+      icon: "F",
+      name: "First Victory",
+      desc: "Complete your first quiz",
+      done: hasPlayed
+    },
+    {
+      icon: "S",
+      name: "Speed Demon",
+      desc: "Answer all questions in under 10s each",
+      done: false
+    },
+    {
+      icon: "P",
+      name: "Perfect Score",
+      desc: "Get 100% on any quiz",
+      done: perfect
+    },
+    {
+      icon: "5",
+      name: "On Fire!",
+      desc: "Reach a 5-day streak",
+      done: data.streak >= 5
+    },
+    {
+      icon: "C",
+      name: "Coin Hoarder",
+      desc: "Collect 100 Arena Coins",
+      done: data.coins >= 100
+    }
+  ];
 
-  clearInterval(timer);
-
-  questionScreen.classList.add("hidden");
-
-  resultScreen.classList.remove("hidden");
-
-  const percentage =
-    Math.round(
-      (state.score / questions.length) * 100
-    );
-  
-  let attempts =
-  JSON.parse(
-    localStorage.getItem("attempts")
-  ) || [];
-
-attempts.unshift(percentage);
-
-attempts = attempts.slice(0, 5);
-
-localStorage.setItem(
-  "attempts",
-  JSON.stringify(attempts)
-);
-  const savedHighScore = Number(localStorage.getItem("highScore")) || 0;
-  
-  if(percentage > savedHighScore){
-
-    localStorage.setItem(
-      "highScore",
-      percentage
-    );
-
-    const now = new Date().toLocaleString();
-
-    localStorage.setItem("highScoreDate", now);
-  }
-
-  const highScore = Number(localStorage.getItem("highScore")) || 0;
-  const savedDate = localStorage.getItem("highScoreDate") || "-";
-
-  highScoreText.textContent = `High Score: ${highScore}%`;
-
-  resultScore.textContent = `${percentage}%`;
-
-  resultDetail.textContent = `You scored ${state.score} out of ${questions.length}`;
-
-  startHighScore.textContent = `🏆 High Score: ${highScore}%`;
-
-  highScoreDate.textContent = `📅 Achieved: ${savedDate}`;
-
+  achievementsList.innerHTML = "";
+  allAchievements.forEach(ach => {
+    const div = document.createElement("div");
+    div.className = `achievement${ach.done ? "" : " locked"}`;
+    div.innerHTML = `
+      <span class="ach-icon">${ach.icon}</span>
+      <div>
+        <span class="ach-name">${ach.name}</span>
+        <span class="ach-desc">${ach.desc}</span>
+      </div>
+    `;
+    achievementsList.appendChild(div);
+  });
 }
 
-nextBtn.addEventListener("click", goToNextQuestion);
+function renderActivityChart() {
+  const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const attempts = JSON.parse(localStorage.getItem("attempts")) || [];
 
-restartBtn.addEventListener("click", () => {
+  activityChart.innerHTML = "";
+  days.forEach((day, i) => {
+    const bar = document.createElement("div");
+    bar.className = "chart-bar";
+    const h = attempts[i] !== undefined ? Math.min(attempts[i], 100) : Math.floor(Math.random() * 30);
+    bar.style.height = `${Math.max(h, 4)}%`;
+    bar.innerHTML = `<span>${day}</span>`;
+    activityChart.appendChild(bar);
+  });
+}
 
-  state.currentQuestion = 0;
-  state.score = 0;
+/* ---------- ARENA ---------- */
 
-  shuffleQuestions();
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
 
-  resultScreen.classList.add("hidden");
+function startArena() {
+  navItems.forEach(n => n.classList.remove("active"));
+  document.querySelector('[data-screen="arena"]').classList.add("active");
+  screens.forEach(s => s.classList.add("hidden"));
+  document.getElementById("screen-arena").classList.remove("hidden");
 
-  questionScreen.classList.remove("hidden");
+  if (inResults) {
+    const t = document.querySelector(".arena-timer-container");
+    const f = document.querySelector(".arena-footer");
+    if (t) t.style.display = "";
+    if (f) f.style.display = "";
+    const ov = document.getElementById("arena-results-overlay");
+    if (ov) ov.remove();
+    const card = document.querySelector(".arena-question-card");
+    card.querySelectorAll(":scope > *").forEach(el => el.style.display = "");
+    inResults = false;
+  }
 
+  resetQuiz();
+  shuffle(questions);
   renderQuestion();
-
-  if (timer) clearInterval(timer);
-
   startTimer();
+
+  lifelineFifty.disabled = false;
+  lifelineSkip.disabled = false;
+  lifelineDouble.disabled = false;
+}
+
+arenaNextBtn.addEventListener("click", () => {
+  state.currentQuestion++;
+  if (state.currentQuestion < questions.length) {
+    renderQuestion();
+    startTimer();
+    lifelineFifty.disabled = false;
+    lifelineSkip.disabled = state.currentQuestion === questions.length - 1;
+    lifelineDouble.disabled = false;
+  } else {
+    showArenaResults();
+  }
 });
 
-startBtn.addEventListener("click", () => {
+function showArenaResults() {
+  stopTimer();
+  inResults = true;
 
-  startScreen.classList.add("hidden");
+  const percentage = Math.round((state.score / questions.length) * 100);
+  const data = getUserData();
 
-  questionScreen.classList.remove("hidden");
+  const attempts = JSON.parse(localStorage.getItem("attempts")) || [];
+  attempts.unshift(percentage);
+  localStorage.setItem("attempts", JSON.stringify(attempts.slice(0, 20)));
 
-  shuffleQuestions();
+  const savedHigh = Number(localStorage.getItem("highScore")) || 0;
+  if (percentage > savedHigh) {
+    localStorage.setItem("highScore", percentage);
+    localStorage.setItem("highScoreDate", new Date().toLocaleString());
+  }
 
-  renderQuestion();
+  const xpGained = state.score * 15 + (percentage >= 50 ? 20 : 0) + (state.streak * 5);
+  const coinsGained = state.score * 2;
 
-  if (timer) clearInterval(timer);
+  data.xp += xpGained;
+  data.coins += coinsGained;
+  data.streak += 1;
+  data.lastPlay = new Date().toISOString();
+  saveUserData(data);
 
-  startTimer();
+  const timer = document.querySelector(".arena-timer-container");
+  const footer = document.querySelector(".arena-footer");
+  if (timer) timer.style.display = "none";
+  if (footer) footer.style.display = "none";
+
+  const message =
+    percentage >= 80 ? "Outstanding!" :
+    percentage >= 50 ? "Well done!" :
+    "Keep practicing!";
+
+  // Remove previous overlay if any
+  const old = document.getElementById("arena-results-overlay");
+  if (old) old.remove();
+
+  const card = document.querySelector(".arena-question-card");
+
+  const overlay = document.createElement("div");
+  overlay.id = "arena-results-overlay";
+  overlay.style.cssText = `
+    text-align:center;padding:20px;animation:scaleIn 0.5s ease
+  `;
+  overlay.innerHTML = `
+    <div style="font-size:64px;font-weight:800;background:linear-gradient(135deg,#fbbf24,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">${percentage}%</div>
+    <p style="font-size:18px;font-weight:600;margin:12px 0 4px">${message}</p>
+    <p style="color:#8b7fb0;margin-bottom:16px">${state.score} / ${questions.length} correct</p>
+    <div style="display:flex;justify-content:center;gap:24px;margin-bottom:16px">
+      <div><div style="font-size:20px;color:#7c3aed;font-weight:800">+${xpGained}</div><div style="font-size:12px;color:#8b7fb0">XP</div></div>
+      <div><div style="font-size:20px;color:#f59e0b;font-weight:800">+${coinsGained}</div><div style="font-size:12px;color:#8b7fb0">Coins</div></div>
+    </div>
+    <button class="btn btn-primary" id="arena-play-again">Play Again</button>
+    <button class="btn btn-ghost" id="arena-go-dash" style="margin-top:8px">Dashboard</button>
+  `;
+
+  // Hide original card content
+  const cardContent = card.querySelectorAll(":scope > *:not(#arena-results-overlay)");
+  cardContent.forEach(el => el.style.display = "none");
+
+  card.appendChild(overlay);
+
+  document.getElementById("arena-play-again").addEventListener("click", startArena);
+  document.getElementById("arena-go-dash").addEventListener("click", () => {
+    const t = document.querySelector(".arena-timer-container");
+    const f = document.querySelector(".arena-footer");
+    if (t) t.style.display = "";
+    if (f) f.style.display = "";
+    const ov = document.getElementById("arena-results-overlay");
+    if (ov) ov.remove();
+    const card2 = document.querySelector(".arena-question-card");
+    card2.querySelectorAll(":scope > *").forEach(el => el.style.display = "");
+    inResults = false;
+    document.querySelector('[data-screen="dashboard"]').click();
+  });
+
+  updateSidebar();
+}
+
+/* ---------- LIFELINES ---------- */
+
+lifelineFifty.addEventListener("click", () => {
+  if (state.answered) return;
+  const used = useFiftyFifty();
+  if (used) {
+    lifelineFifty.disabled = true;
+    const data = getUserData();
+    data.coins = Math.max(0, data.coins - 10);
+    saveUserData(data);
+    updateSidebar();
+  }
 });
 
+lifelineSkip.addEventListener("click", () => {
+  if (state.answered) return;
+  lifelineSkip.disabled = true;
+  state.answered = true;
+  stopTimer();
+  state.streak = 0;
+  arenaNextBtn.disabled = false;
+  const allBtns = document.querySelectorAll(".arena-option");
+  allBtns.forEach(b => b.disabled = true);
+});
+
+lifelineDouble.addEventListener("click", () => {
+  if (state.answered) return;
+  lifelineDouble.disabled = true;
+  state.doubleActive = true;
+  lifelineDouble.style.borderColor = "#22c55e";
+  lifelineDouble.style.color = "#22c55e";
+});
+
+/* ---------- LEADERBOARD ---------- */
+
+const mockPlayers = [
+  { name: "KingQuiz", xp: 2340, level: 8, avatar: "K" },
+  { name: "QuizMaster", xp: 1850, level: 7, avatar: "B" },
+  { name: "LearnFast", xp: 1720, level: 6, avatar: "L" },
+  { name: "BrainWave", xp: 1480, level: 5, avatar: "W" },
+  { name: "TriviaKing", xp: 1320, level: 5, avatar: "T" },
+  { name: "SmartCookie", xp: 1150, level: 4, avatar: "S" },
+  { name: "QuickMind", xp: 980, level: 4, avatar: "Q" },
+  { name: "FactHunter", xp: 760, level: 3, avatar: "F" },
+  { name: "EduFan", xp: 540, level: 2, avatar: "E" },
+  { name: "NewChallenger", xp: 320, level: 1, avatar: "N" }
+];
+
+function renderLeaderboard() {
+  const user = getUserData();
+  const userLevel = getLevel(user.xp);
+
+  const allPlayers = [...mockPlayers];
+  const userEntry = {
+    name: "Arena Pro",
+    xp: user.xp,
+    level: userLevel,
+    avatar: "A",
+    isUser: true
+  };
+
+  // Insert user at appropriate rank or at end
+  const insertIdx = allPlayers.findIndex(p => p.xp < user.xp);
+  if (insertIdx === -1) {
+    allPlayers.push(userEntry);
+  } else {
+    allPlayers.splice(insertIdx, 0, userEntry);
+  }
+
+  lbRankings.innerHTML = "";
+  allPlayers.slice(0, 20).forEach((p, i) => {
+    const rank = i + 1;
+    const div = document.createElement("div");
+    div.className = `lb-rank-item${p.isUser ? " is-user" : ""}`;
+    div.innerHTML = `
+      <span class="lb-rank-num">${rank}</span>
+      <div class="lb-rank-avatar">${p.avatar}</div>
+      <span class="lb-rank-name">${p.name}${p.isUser ? " (You)" : ""}</span>
+      <span class="lb-rank-level">Level ${p.level}</span>
+      <span class="lb-rank-xp">${p.xp.toLocaleString()} XP</span>
+    `;
+    lbRankings.appendChild(div);
+  });
+}
+
+lbGlobal.addEventListener("click", () => {
+  lbGlobal.classList.add("active");
+  lbFriends.classList.remove("active");
+  renderLeaderboard();
+});
+
+lbFriends.addEventListener("click", () => {
+  lbFriends.classList.add("active");
+  lbGlobal.classList.remove("active");
+  const user = getUserData();
+  lbRankings.innerHTML = `
+    <div class="lb-rank-item" style="justify-content:center;padding:24px;color:#8b7fb0">
+      Connect with friends to see them here!
+    </div>
+  `;
+});
+
+/* ---------- CREATOR STUDIO ---------- */
+
+let studioQCount = 0;
+
+function addStudioQuestion() {
+  studioQCount++;
+  const num = studioQCount;
+  const block = document.createElement("div");
+  block.className = "studio-question-block";
+  block.dataset.num = num;
+  block.innerHTML = `
+    <div class="studio-q-header">
+      <span class="studio-q-num">Question ${num}</span>
+      <button class="studio-q-remove" data-num="${num}">Remove</button>
+    </div>
+    <div class="form-group">
+      <input class="form-input" placeholder="Enter your question" data-q="${num}" />
+    </div>
+    <div class="studio-q-options">
+      <label class="studio-q-option">
+        <input type="radio" name="q${num}-answer" value="0" checked />
+        <input class="form-input" style="flex:1;padding:6px 10px" placeholder="Option A" data-q="${num}" data-opt="0" />
+      </label>
+      <label class="studio-q-option">
+        <input type="radio" name="q${num}-answer" value="1" />
+        <input class="form-input" style="flex:1;padding:6px 10px" placeholder="Option B" data-q="${num}" data-opt="1" />
+      </label>
+      <label class="studio-q-option">
+        <input type="radio" name="q${num}-answer" value="2" />
+        <input class="form-input" style="flex:1;padding:6px 10px" placeholder="Option C" data-q="${num}" data-opt="2" />
+      </label>
+      <label class="studio-q-option">
+        <input type="radio" name="q${num}-answer" value="3" />
+        <input class="form-input" style="flex:1;padding:6px 10px" placeholder="Option D" data-q="${num}" data-opt="3" />
+      </label>
+    </div>
+  `;
+
+  block.querySelector(".studio-q-remove").addEventListener("click", () => {
+    block.remove();
+  });
+
+  studioQuestions.appendChild(block);
+}
+
+studioAddQ.addEventListener("click", addStudioQuestion);
+addStudioQuestion();
+addStudioQuestion();
+
+studioSaveBtn.addEventListener("click", () => {
+  const title = studioTitle.value.trim();
+  if (!title) { alert("Enter a quiz title"); return; }
+  if (studioQuestions.querySelectorAll(".studio-question-block").length === 0) {
+    alert("Add at least one question"); return;
+  }
+  const saved = JSON.parse(localStorage.getItem("qa_created_quizzes") || "[]");
+  saved.push({
+    id: Date.now(),
+    title,
+    category: studioCategory.value,
+    difficulty: studioDifficulty.value,
+    questionCount: studioQCount
+  });
+  localStorage.setItem("qa_created_quizzes", JSON.stringify(saved));
+  renderStudioQuizList();
+  alert("Quiz saved!");
+});
+
+studioNewBtn.addEventListener("click", () => {
+  studioTitle.value = "";
+  studioQuestions.innerHTML = "";
+  studioQCount = 0;
+  addStudioQuestion();
+  addStudioQuestion();
+});
+
+function renderStudioQuizList() {
+  const saved = JSON.parse(localStorage.getItem("qa_created_quizzes") || "[]");
+  studioQuizList.innerHTML = saved.length
+    ? saved.map(q => `<div class="studio-quiz-item">${q.title}</div>`).join("")
+    : `<div class="studio-quiz-item">Sample Quiz</div>`;
+}
+
+renderStudioQuizList();
+
+studioPreviewBtn.addEventListener("click", () => {
+  alert("Preview mode: switch to Arena to test your quiz!");
+  document.querySelector('[data-screen="arena"]').click();
+});
+
+/* ---------- KEYBOARD SHORTCUTS ---------- */
+
+document.addEventListener("keydown", (e) => {
+  if (e.key >= "1" && e.key <= "4" && !document.getElementById("screen-arena").classList.contains("hidden")) {
+    const btns = document.querySelectorAll(".arena-option");
+    const idx = parseInt(e.key) - 1;
+    if (btns[idx] && !btns[idx].disabled) btns[idx].click();
+  }
+  if (e.key === "Enter" || e.key === " ") {
+    if (!arenaNextBtn.disabled && !document.getElementById("screen-arena").classList.contains("hidden")) {
+      arenaNextBtn.click();
+    }
+  }
+});
+
+/* ---------- INIT ---------- */
+
+refreshDashboard();

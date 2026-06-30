@@ -1,3 +1,4 @@
+// Quiz rendering and answer handling (question UI, feedback, lifelines)
 import { questions } from "./data.js";
 import { state } from "./state.js";
 import { stopTimer, getTimeLeft } from "./timer.js";
@@ -7,7 +8,7 @@ const wrongSound = new Audio("audio/wrong.mp3");
 
 const letters = ["A", "B", "C", "D"];
 
-/* Re-query DOM refs each render to stay safe after DOM replacement */
+// Re-query DOM refs each render to stay safe after DOM replacement
 
 function getEls() {
   return {
@@ -22,6 +23,7 @@ function getEls() {
   };
 }
 
+// Render the current question, options, and progress dots into the DOM
 export function renderQuestion() {
   const els = getEls();
   if (!els.questionText) return;
@@ -55,6 +57,7 @@ export function renderQuestion() {
   renderArenaProgress();
 }
 
+// Handle a user's answer selection — check correctness, award XP, play sound
 function handleOptionClick(index, btn) {
   if (state.answered) return;
   state.answered = true;
@@ -93,6 +96,7 @@ function handleOptionClick(index, btn) {
   els.nextBtn.disabled = false;
 }
 
+// Render progress dots showing which questions are completed, active, or wrong
 function renderArenaProgress() {
   const els = getEls();
   if (!els.progressContainer) return;
@@ -110,6 +114,7 @@ function renderArenaProgress() {
   });
 }
 
+// Called when the timer expires — reveals correct answer and marks time up
 export function showTimeUp() {
   if (state.answered) return;
   state.answered = true;
@@ -132,6 +137,7 @@ export function showTimeUp() {
   }
 }
 
+// Remove two wrong options from the current question (50:50 lifeline)
 export function useFiftyFifty() {
   if (state.lifelines.fifty || state.answered) return false;
   state.lifelines.fifty = true;
@@ -156,6 +162,7 @@ export function useFiftyFifty() {
   return true;
 }
 
+// Reset the quiz state for a fresh attempt
 export function resetQuiz() {
   state.currentQuestion = 0;
   state.score = 0;

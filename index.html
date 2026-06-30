@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>QuizArena</title>
+  <!-- Google Font: Plus Jakarta Sans for modern UI typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -65,7 +66,7 @@
     <!-- MAIN CONTENT -->
     <main class="main-content">
 
-      <!-- ===== DASHBOARD ===== -->
+      <!-- ===== DASHBOARD (default screen) ===== -->
       <section id="screen-dashboard" class="screen">
         <div class="welcome-header">
           <div>
@@ -154,7 +155,7 @@
         </div>
       </section>
 
-      <!-- ===== ARENA ===== -->
+      <!-- ===== ARENA (quiz-playing screen) ===== -->
       <section id="screen-arena" class="screen hidden">
         <div class="arena-header">
           <div class="arena-meta">
@@ -204,7 +205,7 @@
         </div>
       </section>
 
-      <!-- ===== LEADERBOARD ===== -->
+      <!-- ===== LEADERBOARD (rankings table) ===== -->
       <section id="screen-leaderboard" class="screen hidden">
         <div class="lb-header">
           <div>
@@ -260,7 +261,7 @@
         <div class="lb-rankings" id="lb-rankings"></div>
       </section>
 
-      <!-- ===== CREATOR STUDIO ===== -->
+      <!-- ===== CREATOR STUDIO (create/edit custom quizzes) ===== -->
       <section id="screen-studio" class="screen hidden">
         <div class="studio-layout">
           <div class="studio-sidebar">
@@ -319,6 +320,7 @@
     </main>
   </div>
 
+  <!-- ES module entry point — imports data, state, render, and timer modules -->
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

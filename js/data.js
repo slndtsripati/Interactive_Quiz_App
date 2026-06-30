@@ -1,3 +1,4 @@
+// Quiz categories with display info
 export const categories = [
   { id: "js", name: "JavaScript", icon: "JS", color: "#f7df1e" },
   { id: "html", name: "HTML", icon: "H", color: "#e34f26" },
@@ -6,6 +7,7 @@ export const categories = [
   { id: "general", name: "General", icon: "G", color: "#7c3aed" }
 ];
 
+// Complete question bank — each has category, difficulty, options, and correct answer index
 export const questions = [
   {
     category: "JavaScript",
@@ -149,6 +151,7 @@ export const questions = [
   }
 ];
 
+// Pre-built quiz templates shown on the dashboard carousel
 export const quizTemplates = [
   { id: 1, title: "Web Fundamentals", category: "HTML", difficulty: "Easy", questions: 8, plays: 234, rating: 4.5 },
   { id: 2, title: "JavaScript Pro", category: "JavaScript", difficulty: "Hard", questions: 12, plays: 156, rating: 4.8 },

@@ -66,7 +66,7 @@ body {
   overflow: hidden;
 }
 
-/* ---------- APP LAYOUT ---------- */
+/* ---------- APP LAYOUT (flex sidebar + main) ---------- */
 
 .app-container {
   display: flex;
@@ -438,7 +438,7 @@ body {
   margin-bottom: 16px;
 }
 
-/* Activity Chart */
+/* Activity Chart (vertical bar) */
 
 .activity-chart {
   display: flex;
@@ -468,7 +468,7 @@ body {
   bottom: -18px;
 }
 
-/* Achievements */
+/* Achievements (locked/unlocked badges) */
 
 .achievements-list {
   display: flex;
@@ -522,7 +522,7 @@ body {
   color: var(--text-300);
 }
 
-/* Quiz Carousel */
+/* Quiz Carousel (3-column grid of recommended quiz cards) */
 
 .quiz-carousel {
   display: grid;
@@ -629,7 +629,7 @@ body {
   line-height: 1.2;
 }
 
-/* Timer */
+/* Timer (animated fill bar with warning/danger states) */
 
 .arena-timer-container {
   display: flex;
@@ -670,7 +670,7 @@ body {
   text-align: right;
 }
 
-/* Question Card */
+/* Question Card (text, options, feedback area) */
 
 .arena-question-card {
   background: var(--surface-700);
@@ -756,7 +756,7 @@ body {
   color: #fff;
 }
 
-/* Arena Feedback */
+/* Arena Feedback (correct/incorrect message displayed after answer) */
 
 .arena-feedback {
   margin-top: 16px;
@@ -786,7 +786,7 @@ body {
   display: block;
 }
 
-/* Arena Footer */
+/* Arena Footer (lifelines + progress dots + Next button) */
 
 .arena-footer {
   display: flex;
@@ -955,7 +955,7 @@ body {
   color: var(--text-300);
 }
 
-/* Podium */
+/* Podium (top-3 display with scaled first place) */
 
 .lb-podium {
   display: flex;
@@ -1040,7 +1040,7 @@ body {
   font-weight: 500;
 }
 
-/* Rankings List */
+/* Rankings List (scrollable leaderboard rows) */
 
 .lb-rankings {
   display: flex;
@@ -1178,7 +1178,7 @@ body {
   overflow-y: auto;
 }
 
-/* Forms */
+/* Forms (inputs, selects, option toggles for Creator Studio) */
 
 .form-group {
   margin-bottom: 18px;

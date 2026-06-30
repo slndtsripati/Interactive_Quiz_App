@@ -1,8 +1,10 @@
+// Main application — orchestrates navigation, arena, dashboard, leaderboard, and studio
 import { questions, quizTemplates } from "./data.js";
 import { state, getUserData, saveUserData, getLevel, getXpInLevel } from "./state.js";
 import { renderQuestion, showTimeUp, resetQuiz, useFiftyFifty } from "./render.js";
 import { startTimer, stopTimer, setOnTimeUp } from "./timer.js";
 
+// Wire the timer's "time up" event to the render module's handler
 setOnTimeUp(showTimeUp);
 
 /* ---------- DOM REFS ---------- */
@@ -46,6 +48,8 @@ let inResults = false;
 
 /* ---------- NAVIGATION ---------- */
 
+// Switch between screens (Dashboard, Arena, Leaderboard, Creator Studio) via sidebar clicks
+
 navItems.forEach(item => {
   item.addEventListener("click", () => {
     const target = item.dataset.screen;
@@ -62,6 +66,8 @@ document.getElementById("dash-start-btn").addEventListener("click", startArena);
 
 /* ---------- SIDEBAR UPDATE ---------- */
 
+// Refresh the sidebar XP bar, level, and coin count from stored data
+
 function updateSidebar() {
   const data = getUserData();
   const level = getLevel(data.xp);
@@ -77,6 +83,8 @@ function updateSidebar() {
 updateSidebar();
 
 /* ---------- DASHBOARD ---------- */
+
+// Refresh all dashboard widgets: stats, carousel, achievements, activity chart
 
 function refreshDashboard() {
   const data = getUserData();
@@ -97,6 +105,7 @@ function refreshDashboard() {
   renderActivityChart();
 }
 
+// Render recommended quiz cards in the dashboard carousel
 function renderQuizCarousel() {
   quizCarousel.innerHTML = "";
   quizTemplates.forEach(q => {
@@ -117,6 +126,7 @@ function renderQuizCarousel() {
   });
 }
 
+// Render unlocked/locked achievement badges on the dashboard
 function renderAchievements(data) {
   const attempts = JSON.parse(localStorage.getItem("attempts")) || [];
   const hasPlayed = attempts.length > 0;
@@ -169,6 +179,7 @@ function renderAchievements(data) {
   });
 }
 
+// Render the weekly activity bar chart (uses stored attempts or random data)
 function renderActivityChart() {
   const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   const attempts = JSON.parse(localStorage.getItem("attempts")) || [];
@@ -186,6 +197,7 @@ function renderActivityChart() {
 
 /* ---------- ARENA ---------- */
 
+// Fisher-Yates shuffle — randomize question order each run
 function shuffle(arr) {
   for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -193,6 +205,7 @@ function shuffle(arr) {
   }
 }
 
+// Enter the arena: reset state, shuffle questions, render first question, start timer
 function startArena() {
   navItems.forEach(n => n.classList.remove("active"));
   document.querySelector('[data-screen="arena"]').classList.add("active");
@@ -221,6 +234,7 @@ function startArena() {
   lifelineDouble.disabled = false;
 }
 
+// Advance to next question or show results if quiz is complete
 arenaNextBtn.addEventListener("click", () => {
   state.currentQuestion++;
   if (state.currentQuestion < questions.length) {
@@ -234,6 +248,7 @@ arenaNextBtn.addEventListener("click", () => {
   }
 });
 
+// Display quiz results overlay: percentage, XP/coins earned, play-again option
 function showArenaResults() {
   stopTimer();
   inResults = true;
@@ -318,6 +333,7 @@ function showArenaResults() {
 
 /* ---------- LIFELINES ---------- */
 
+// 50:50 — removes two wrong options; costs 10 coins
 lifelineFifty.addEventListener("click", () => {
   if (state.answered) return;
   const used = useFiftyFifty();
@@ -330,6 +346,7 @@ lifelineFifty.addEventListener("click", () => {
   }
 });
 
+// Skip — passes the current question with no score change
 lifelineSkip.addEventListener("click", () => {
   if (state.answered) return;
   lifelineSkip.disabled = true;
@@ -341,6 +358,7 @@ lifelineSkip.addEventListener("click", () => {
   allBtns.forEach(b => b.disabled = true);
 });
 
+// Double Down — doubles XP earned for the next correct answer
 lifelineDouble.addEventListener("click", () => {
   if (state.answered) return;
   lifelineDouble.disabled = true;
@@ -351,6 +369,7 @@ lifelineDouble.addEventListener("click", () => {
 
 /* ---------- LEADERBOARD ---------- */
 
+// Mock players for the Global leaderboard rankings
 const mockPlayers = [
   { name: "KingQuiz", xp: 2340, level: 8, avatar: "K" },
   { name: "QuizMaster", xp: 1850, level: 7, avatar: "B" },
@@ -364,6 +383,7 @@ const mockPlayers = [
   { name: "NewChallenger", xp: 320, level: 1, avatar: "N" }
 ];
 
+// Build the leaderboard list merging the user into mock players by rank
 function renderLeaderboard() {
   const user = getUserData();
   const userLevel = getLevel(user.xp);
@@ -401,12 +421,14 @@ function renderLeaderboard() {
   });
 }
 
+// Switch leaderboard tab to Global view
 lbGlobal.addEventListener("click", () => {
   lbGlobal.classList.add("active");
   lbFriends.classList.remove("active");
   renderLeaderboard();
 });
 
+// Switch leaderboard tab to Friends view (placeholder)
 lbFriends.addEventListener("click", () => {
   lbFriends.classList.add("active");
   lbGlobal.classList.remove("active");
@@ -420,8 +442,10 @@ lbFriends.addEventListener("click", () => {
 
 /* ---------- CREATOR STUDIO ---------- */
 
+// Track how many question blocks have been added so far
 let studioQCount = 0;
 
+// Add a new question block (text + 4 radio-option inputs) to the studio form
 function addStudioQuestion() {
   studioQCount++;
   const num = studioQCount;
@@ -463,10 +487,12 @@ function addStudioQuestion() {
   studioQuestions.appendChild(block);
 }
 
+// Wire the "Add Question" button and bootstrap with two blank questions
 studioAddQ.addEventListener("click", addStudioQuestion);
 addStudioQuestion();
 addStudioQuestion();
 
+// Persist the current quiz to localStorage
 studioSaveBtn.addEventListener("click", () => {
   const title = studioTitle.value.trim();
   if (!title) { alert("Enter a quiz title"); return; }
@@ -486,6 +512,7 @@ studioSaveBtn.addEventListener("click", () => {
   alert("Quiz saved!");
 });
 
+// Clear the studio form to start creating a new quiz from scratch
 studioNewBtn.addEventListener("click", () => {
   studioTitle.value = "";
   studioQuestions.innerHTML = "";
@@ -494,6 +521,7 @@ studioNewBtn.addEventListener("click", () => {
   addStudioQuestion();
 });
 
+// Render the sidebar list of saved quizzes in Creator Studio
 function renderStudioQuizList() {
   const saved = JSON.parse(localStorage.getItem("qa_created_quizzes") || "[]");
   studioQuizList.innerHTML = saved.length
@@ -503,6 +531,7 @@ function renderStudioQuizList() {
 
 renderStudioQuizList();
 
+// Preview button switches to Arena (future: load the created quiz)
 studioPreviewBtn.addEventListener("click", () => {
   alert("Preview mode: switch to Arena to test your quiz!");
   document.querySelector('[data-screen="arena"]').click();
@@ -510,6 +539,7 @@ studioPreviewBtn.addEventListener("click", () => {
 
 /* ---------- KEYBOARD SHORTCUTS ---------- */
 
+// Keys 1-4 select options; Enter/Space clicks Next (only when Arena is active)
 document.addEventListener("keydown", (e) => {
   if (e.key >= "1" && e.key <= "4" && !document.getElementById("screen-arena").classList.contains("hidden")) {
     const btns = document.querySelectorAll(".arena-option");
@@ -525,4 +555,5 @@ document.addEventListener("keydown", (e) => {
 
 /* ---------- INIT ---------- */
 
+// Load dashboard data on first visit
 refreshDashboard();

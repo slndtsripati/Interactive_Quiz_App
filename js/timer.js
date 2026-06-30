@@ -1,3 +1,4 @@
+// Per-question countdown timer with visual bar and sound effects
 let timer;
 let timeLeft = 15;
 let onTimeUp = null;
@@ -5,10 +6,12 @@ const timerText = document.getElementById("arena-timer-text");
 const timerFill = document.getElementById("arena-timer-fill");
 const tickingSound = new Audio("audio/ticking.mp3");
 
+// Register the callback invoked when the timer reaches zero
 export function setOnTimeUp(callback) {
   onTimeUp = callback;
 }
 
+// Start (or restart) the countdown; defaults to 15 seconds
 export function startTimer(duration = 15) {
   clearInterval(timer);
   timeLeft = duration;
@@ -43,12 +46,14 @@ export function startTimer(duration = 15) {
   }, 1000);
 }
 
+// Stop the timer and silence any playing sound
 export function stopTimer() {
   clearInterval(timer);
   tickingSound.pause();
   tickingSound.currentTime = 0;
 }
 
+// Return seconds remaining on the current question
 export function getTimeLeft() {
   return timeLeft;
 }

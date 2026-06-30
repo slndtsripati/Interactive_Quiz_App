@@ -1,3 +1,4 @@
+// Mutable app state shared across modules
 export const state = {
   currentQuestion: 0,
   score: 0,
@@ -7,6 +8,7 @@ export const state = {
   doubleActive: false
 };
 
+// Read user progress from localStorage
 export function getUserData() {
   return {
     xp: Number(localStorage.getItem("qa_xp")) || 0,
@@ -16,6 +18,7 @@ export function getUserData() {
   };
 }
 
+// Persist user progress to localStorage
 export function saveUserData(data) {
   if (data.xp !== undefined) localStorage.setItem("qa_xp", data.xp);
   if (data.streak !== undefined) localStorage.setItem("qa_streak", data.streak);
@@ -23,20 +26,24 @@ export function saveUserData(data) {
   if (data.coins !== undefined) localStorage.setItem("qa_coins", data.coins);
 }
 
+// Calculate level from total XP (500 XP per level)
 export function getLevel(xp) {
   return Math.floor(xp / 500) + 1;
 }
 
+// Total XP required to reach a given level
 export function getXpForLevel(level) {
   return level * 500;
 }
 
+// XP earned within the current level
 export function getXpInLevel(xp) {
   const level = getLevel(xp);
   const base = (level - 1) * 500;
   return xp - base;
 }
 
+// XP remaining to reach the next level
 export function getXpForNextLevel(xp) {
   const level = getLevel(xp);
   return level * 500 - xp;
